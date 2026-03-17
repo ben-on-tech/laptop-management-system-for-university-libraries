@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Scan Laptop</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50 min-h-screen py-10 flex flex-col items-center">
+
+    <h1 class="text-3xl font-bold mb-8">Laptop Scanner</h1>
+
+    <form method="POST" class="mb-6 w-full max-w-md flex gap-2">
+        <input type="text" name="barcode" id="barcodeInput" autofocus
+               class="flex-grow border rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-400">
+        <button type="submit" class="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600">Scan</button>
+    </form>
+
+    {% if alert %}
+        <div class="bg-red-100 text-red-800 px-6 py-3 rounded mb-4 w-full max-w-md text-center">
+            {{ alert }}
+        </div>
+    {% endif %}
+
+    {% if student %}
+        <div class="bg-white shadow-md rounded p-6 w-full max-w-2xl space-y-4">
+            <p><strong>Student ID:</strong> {{ student.student_id }}</p>
+            <p><strong>Laptop Serial:</strong> {{ student.laptop_serial }}</p>
+            <p><strong>Status:</strong> {{ student.status }}</p>
+
+            <div class="grid grid-cols-3 gap-4 mt-4">
+                <div class="text-center">
+                    <p class="mb-2">Student Photo</p>
+                    <img src="{{ url_for('uploaded_file', filename=student.student_photo) }}" class="rounded shadow" width="150">
+                </div>
+                <div class="text-center">
+                    <p class="mb-2">Laptop Photo</p>
+                    <img src="{{ url_for('uploaded_file', filename=student.laptop_photo) }}" class="rounded shadow" width="150">
+                </div>
+                
+            </div>
+
+            
+        </div>
+    {% endif %}
+
+    <script>
+        const input = document.getElementById('barcodeInput');
+        input.focus();
+        input.addEventListener('input', () => {
+            if(input.value.includes('\n')) input.form.submit();
+        });
+    </script>
+
+</body>
+</html>

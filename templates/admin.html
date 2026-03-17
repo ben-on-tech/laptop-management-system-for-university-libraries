@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 min-h-screen flex flex-col items-center py-10">
+
+    <h1 class="text-3xl font-bold mb-8">Laptop Management Admin</h1>
+
+    {% if message %}
+        <div class="bg-green-100 text-green-800 px-6 py-3 rounded mb-6">
+            {{ message }}
+        </div>
+    {% endif %}
+    
+    {% if error_message %}
+        <div class="bg-red-100 text-red-800 px-6 py-3 rounded mb-6">
+            {{ error_message }}
+        </div>
+    {% endif %}
+
+    <div class="flex flex-wrap justify-center gap-8 w-full max-w-4xl">
+        
+        <!-- 1. ADD PC SECTION -->
+        <div class="bg-white shadow-md rounded p-8 w-full max-w-lg flex-1 min-w-[300px]">
+            <h2 class="text-2xl font-semibold mb-6 text-blue-600">Add New PC Record</h2>
+            <form action="{{ url_for('admin', action='add') }}" method="POST" enctype="multipart/form-data" class="space-y-6">
+                <div>
+                    <label class="block text-gray-700">Student ID</label>
+                    <input type="text" name="student_id" class="w-full border rounded px-3 py-2 mt-1 focus:outline-none focus:ring-2 focus:ring-blue-400" required>
+                </div>
+                
+                <div>
+                    <label class="block text-gray-700">Laptop Serial</label>
+                    <input type="text" name="laptop_serial" class="w-full border rounded px-3 py-2 mt-1 focus:outline-none focus:ring-2 focus:ring-blue-400" required>
+                </div>
+                
+                <!-- ✅ PC MODEL FIELD -->
+                <div>
+                    <label class="block text-gray-700">PC Model</label>
+                    <input type="text" name="pc_model" class="w-full border rounded px-3 py-2 mt-1 focus:outline-none focus:ring-2 focus:ring-blue-400" required>
+                </div>
+                
+                <div>
+                    <label class="block text-gray-700">Student Photo</label>
+                    <input type="file" name="student_photo" class="mt-1" required>
+                </div>
+                <div>
+                    <label class="block text-gray-700">Laptop Photo</label>
+                    <input type="file" name="laptop_photo" class="mt-1" required>
+                </div>
+                
+                <button type="submit" class="w-full bg-green-500 text-white py-2 rounded hover:bg-green-600 font-semibold transition duration-150">Add PC</button>
+            </form>
+        </div>
+        
+        <!-- 2. SEARCH & FLAG STOLEN SECTION (Updated for ID search) -->
+        <div class="bg-white shadow-md rounded p-8 w-full max-w-lg flex-1 min-w-[300px]">
+            <h2 class="text-2xl font-semibold mb-6 text-red-600">Search & Flag Stolen PC</h2>
+            
+            <form action="{{ url_for('admin', action='search') }}" method="POST" class="space-y-4 mb-8 border-b pb-6">
+                
+                <p class="text-sm font-medium text-gray-700">Fill in EITHER the Serial Number OR the Student ID to search.</p>
+                
+                <!-- Search by Serial -->
+                <div class="space-y-1">
+                    <label class="block text-gray-700 font-medium">Search by Laptop Serial</label>
+                    <input type="text" name="serial_to_search" placeholder="Enter Laptop Serial Number" class="w-full border rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-red-400">
+                </div>
+                
+                <!-- Search by Student ID -->
+                <div class="space-y-1">
+                    <label class="block text-gray-700 font-medium">Search by Student ID</label>
+                    <input type="text" name="id_to_search" placeholder="Enter Student ID" class="w-full border rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-red-400">
+                </div>
+                
+                <button type="submit" class="w-full bg-red-500 text-white py-2 rounded hover:bg-red-600 font-semibold transition duration-150">Search PC</button>
+            </form>
+            
+            {% if search_result %}
+                <h3 class="text-xl font-medium mb-4">PC Details Found:</h3>
+                <div class="border p-4 rounded bg-gray-50 space-y-2">
+                    <p><strong>Student ID:</strong> {{ search_result.student_id }}</p>
+                    <p><strong>Serial:</strong> {{ search_result.laptop_serial }}</p>
+                    <p><strong>Model:</strong> {{ search_result.pc_model }}</p>
+                    <p><strong>Current Status:</strong> 
+                        <span class="font-bold {% if search_result.status == 'stolen' %}text-red-600{% else %}text-green-600{% endif %}">
+                            {{ search_result.status.upper() }}
+                        </span>
+                    </p>
+                    
+                    {% if search_result.status != 'stolen' %}
+                        <form action="{{ url_for('admin', action='flag') }}" method="POST" class="pt-4">
+                            <input type="hidden" name="serial_to_flag" value="{{ search_result.laptop_serial }}">
+                            <button type="submit" class="w-full bg-orange-500 text-white py-2 rounded hover:bg-orange-600 font-semibold transition duration-150">FLAG AS STOLEN</button>
+                        </form>
+                    {% else %}
+                         <p class="text-red-500 font-bold mt-2">PC is already flagged as stolen.</p>
+                         <form action="{{ url_for('admin', action='unflag') }}" method="POST" class="pt-4">
+                            <input type="hidden" name="serial_to_unflag" value="{{ search_result.laptop_serial }}">
+                            <button type="submit" class="w-full bg-orange-500 text-white py-2 rounded hover:bg-orange-600 font-semibold transition duration-150">FLAG AS FOUND</button>
+                        </form>
+                    {% endif %}
+                </div>
+            {% elif search_input %}
+                <p class="text-red-500 font-bold">No PC found with search input: {{ search_input }}</p>
+            {% endif %}
+
+        </div>
+    </div>
+</body>
+</html>
